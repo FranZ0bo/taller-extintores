@@ -1,0 +1,18 @@
+{
+  "name": "Control de Taller - Extintores",
+  "short_name": "Taller EXT",
+  "description": "Tablero colaborativo en tiempo real para seguimiento de tandas de mantenimiento de extintores.",
+  "start_url": "/#tablero",
+  "display": "standalone",
+  "background_color": "#F5F3EE",
+  "theme_color": "#B42318",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

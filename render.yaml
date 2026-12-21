@@ -1,0 +1,18 @@
+# Configuracion lista para desplegar 24/7 en Render con disco persistente para SQLite
+services:
+  - type: web
+    name: taller-extintores
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: taller-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///data/taller_extintores.db
+      - key: FRONTEND_DIR
+        value: /app/frontend
+      - key: ACCESS_CODE
+        generateValue: true

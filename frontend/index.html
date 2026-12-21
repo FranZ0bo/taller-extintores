@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#B42318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Taller EXT">
+  <title>Control de Taller | Mantenimiento de Extintores</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Saltar al contenido principal</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#tablero" class="brand-link" aria-label="Ir al tablero principal">
+          <span class="brand-mark" aria-hidden="true">EXT</span>
+          <span class="brand-text">
+            <strong>Control de Taller</strong>
+            <small>Seguimiento de extintores</small>
+          </span>
+        </a>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="#tablero" class="nav-btn" data-nav="tablero">Tablero</a>
+        <a href="#nueva" class="nav-btn nav-btn-primary" data-nav="nueva">+ Nueva tanda</a>
+      </nav>
+
+      <div class="topbar-status">
+        <button type="button" id="btn-operador" class="operador-btn" aria-label="Configurar nombre del operador">
+          <span class="operador-label">Operador:</span>
+          <strong id="operador-nombre">Sin asignar</strong>
+        </button>
+        <span id="ws-status" class="ws-pill ws-connecting" role="status" aria-live="polite">
+          <span class="ws-dot" aria-hidden="true"></span>
+          <span id="ws-status-text">Conectando</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main" tabindex="-1">
+    <div class="state-box">
+      <p>Cargando tablero de taller...</p>
+    </div>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <a href="#tablero" class="mobile-nav-item" data-nav="tablero">Tablero</a>
+    <a href="#nueva" class="mobile-nav-item mobile-nav-primary" data-nav="nueva" aria-label="Registrar nueva tanda">+ Nueva</a>
+    <button type="button" id="btn-operador-mobile" class="mobile-nav-item">Operador</button>
+  </nav>
+
+  <!-- Modal: Reportar Fuga (Paso 6.1) -->
+  <dialog id="modal-fuga" class="modal" aria-labelledby="modal-fuga-titulo">
+    <form id="form-fuga" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-fuga-titulo">Reportar fuga (Paso 6.1)</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-fuga" aria-label="Cerrar ventana">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">
+          Registra la incidencia detectada durante la prueba de fugas. Si eliges reiniciar el flujo, se abrirá un nuevo ciclo desde el Paso 1 conservando todo el historial del ciclo actual.
+        </p>
+
+        <div class="field">
+          <label for="fuga-descripcion">Descripción de la incidencia *</label>
+          <textarea
+            id="fuga-descripcion"
+            name="descripcion"
+            rows="3"
+            required
+            placeholder="Ejemplo: 2 tanques con fuga en cuello de válvula"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fuga-equipos">Cantidad de equipos con fuga (opcional)</label>
+          <input id="fuga-equipos" name="equipos_afectados" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+
+        <label class="checkbox-card" for="fuga-reiniciar">
+          <input id="fuga-reiniciar" name="reiniciar_desde_paso_1" type="checkbox" checked>
+          <span>
+            <strong>Reiniciar tanda desde el Paso 1 (ciclo de retrabajo)</strong>
+            <small>Guarda el avance actual en el historial y abre un ciclo nuevo desde Despresurizar.</small>
+          </span>
+        </label>
+
+        <p id="fuga-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-fuga">Cancelar</button>
+        <button type="submit" id="btn-confirmar-fuga" class="btn btn-danger">Guardar reporte de fuga</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Editar datos logísticos de tanda activa -->
+  <dialog id="modal-editar" class="modal" aria-labelledby="modal-editar-titulo">
+    <form id="form-editar" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-editar-titulo">Editar datos logísticos</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-editar" aria-label="Cerrar ventana">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="edit-cliente">Cliente / Condominio *</label>
+          <input id="edit-cliente" name="cliente_nombre" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-ubicacion">Ubicación / Sucursal</label>
+          <input id="edit-ubicacion" name="cliente_ubicacion" type="text">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="edit-rentados">Extintores rentados</label>
+            <input id="edit-rentados" name="extintores_rentados" type="number" min="0" step="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="edit-hidro">Pruebas hidrostáticas</label>
+            <input id="edit-hidro" name="pruebas_hidrostaticas" type="number" min="0" step="1" inputmode="numeric">
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-mes-anio">Mes y año de servicio (MM/AAAA)</label>
+          <input id="edit-mes-anio" name="mes_anio_servicio" type="text" placeholder="MM/AAAA" maxlength="7">
+        </div>
+        <div class="field">
+          <label for="edit-obs">Observaciones de capacidades</label>
+          <textarea id="edit-obs" name="observaciones_capacidades" rows="2"></textarea>
+        </div>
+        <p id="edit-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-editar">Cancelar</button>
+        <button type="submit" id="btn-guardar-editar" class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Nombre del Operador -->
+  <dialog id="modal-operador" class="modal" aria-labelledby="modal-operador-titulo">
+    <form id="form-operador" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-operador-titulo">Identificación en taller</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-operador" aria-label="Cerrar ventana">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">
+          Este nombre se guarda solo en este dispositivo para registrar quién marcó cada paso o reportó una fuga en tiempo real.
+        </p>
+        <div class="field">
+          <label for="input-operador">Tu nombre o iniciales</label>
+          <input id="input-operador" type="text" maxlength="60" placeholder="Tu nombre o iniciales">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-cerrar-sesion" class="btn btn-danger" hidden>Cerrar sesión</button>
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-operador">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar operador</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

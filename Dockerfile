@@ -32,6 +32,5 @@ ENV FRONTEND_DIR=/app/frontend
 ENV RUST_LOG=taller_extintores=info,tower_http=info
 
 EXPOSE 8080
-VOLUME ["/data"]
 
 CMD ["taller-extintores"]

@@ -1,6 +1,6 @@
 import { api, configurarOnUnauthorized } from "./api.js";
 import { crearClienteWs } from "./ws.js";
-import { esc, guardarOperador, leerOperador } from "./utils.js";
+import { esc, exportarTandasCsv, guardarOperador, leerOperador } from "./utils.js";
 import { renderTablero } from "./views/tablero.js";
 import { renderNuevaTanda } from "./views/nueva_tanda.js";
 import { renderDetalleTanda } from "./views/detalle_tanda.js";
@@ -11,6 +11,7 @@ const wsStatusTextEl = document.getElementById("ws-status-text");
 const operadorNombreEl = document.getElementById("operador-nombre");
 const toastRegionEl = document.getElementById("toast-region");
 const btnCerrarSesion = document.getElementById("btn-cerrar-sesion");
+const btnInstalarPwa = document.getElementById("btn-instalar-pwa");
 
 const modalFuga = document.getElementById("modal-fuga");
 const formFuga = document.getElementById("form-fuga");
@@ -260,6 +261,10 @@ function renderizarVistaActual() {
           state.filtroEstado = "todas";
           state.busqueda = "";
           cargarTablero();
+        },
+        onExportarCsv() {
+          exportarTandasCsv(state.tandas, state.filtroEstado);
+          mostrarToast("Archivo CSV descargado para Excel.", "ok");
         },
       }
     );
@@ -577,6 +582,44 @@ configurarOnUnauthorized(() => {
 });
 
 window.addEventListener("hashchange", navegar);
+
+// Registro de Service Worker y boton nativo de instalacion PWA en celulares
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Continuar sin cache offline si el navegador bloquea Service Worker
+    });
+  });
+}
+
+let eventoInstalacionPwa = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  eventoInstalacionPwa = e;
+  if (btnInstalarPwa) {
+    btnInstalarPwa.hidden = false;
+  }
+});
+
+if (btnInstalarPwa) {
+  btnInstalarPwa.addEventListener("click", async () => {
+    if (!eventoInstalacionPwa) return;
+    eventoInstalacionPwa.prompt();
+    try {
+      await eventoInstalacionPwa.userChoice;
+    } catch {
+      // Ignorar cancelacion
+    }
+    eventoInstalacionPwa = null;
+    btnInstalarPwa.hidden = true;
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  eventoInstalacionPwa = null;
+  if (btnInstalarPwa) btnInstalarPwa.hidden = true;
+  mostrarToast("App instalada en tu dispositivo.", "ok");
+});
 
 async function iniciarApp() {
   actualizarIndicadorOperador();

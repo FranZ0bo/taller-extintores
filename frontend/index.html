@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#B42318">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Taller EXT">
   <title>Control de Taller | Mantenimiento de Extintores</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
@@ -32,6 +34,9 @@
       </nav>
 
       <div class="topbar-status">
+        <button type="button" id="btn-instalar-pwa" class="pwa-install-btn" hidden>
+          Instalar app
+        </button>
         <button type="button" id="btn-operador" class="operador-btn" aria-label="Configurar nombre del operador">
           <span class="operador-label">Operador:</span>
           <strong id="operador-nombre">Sin asignar</strong>

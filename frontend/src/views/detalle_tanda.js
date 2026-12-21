@@ -388,6 +388,7 @@ export function renderDetalleTanda(container, state, handlers) {
       </div>
       <div class="header-actions">
         <a href="#tablero" class="btn btn-secondary">Volver al tablero</a>
+        <button type="button" id="btn-imprimir-orden" class="btn btn-secondary">Imprimir / PDF</button>
         ${
           !esFinalizada
             ? `<button type="button" id="btn-editar-tanda" class="btn btn-secondary">Editar logística</button>`
@@ -484,6 +485,15 @@ export function renderDetalleTanda(container, state, handlers) {
         </section>
       </aside>
     </div>
+
+    <section class="print-signatures" aria-hidden="true">
+      <div class="signature-box">
+        <div class="signature-line">Entregó (Taller de Extintores)</div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-line">Recibió (${esc(t.cliente_nombre)})</div>
+      </div>
+    </section>
   `;
 
   // Eventos de toggles de pasos 1..10, 2.1, 4.1
@@ -511,6 +521,12 @@ export function renderDetalleTanda(container, state, handlers) {
   const btnEditar = container.querySelector("#btn-editar-tanda");
   if (btnEditar) {
     btnEditar.addEventListener("click", () => handlers.onAbrirEditar(t));
+  }
+
+  // Botón Imprimir / PDF
+  const btnImprimir = container.querySelector("#btn-imprimir-orden");
+  if (btnImprimir) {
+    btnImprimir.addEventListener("click", () => window.print());
   }
 
   // Formulario Paso 11 (Collarines y Series)

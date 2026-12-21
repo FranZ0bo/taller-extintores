@@ -164,6 +164,11 @@ export function renderTablero(container, state, handlers) {
         <p class="view-subtitle">Seguimiento colaborativo en tiempo real de mantenimiento, recarga y entregas.</p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btn-exportar-csv" class="btn btn-secondary" ${
+          tandas.length === 0 ? "disabled" : ""
+        }>
+          Exportar CSV
+        </button>
         <a href="#nueva" class="btn btn-primary">+ Nueva tanda</a>
       </div>
     </div>
@@ -238,5 +243,10 @@ export function renderTablero(container, state, handlers) {
   const btnLimpiar = container.querySelector("#btn-limpiar-filtros");
   if (btnLimpiar) {
     btnLimpiar.addEventListener("click", handlers.onLimpiarFiltros);
+  }
+
+  const btnCsv = container.querySelector("#btn-exportar-csv");
+  if (btnCsv && handlers.onExportarCsv) {
+    btnCsv.addEventListener("click", handlers.onExportarCsv);
   }
 }

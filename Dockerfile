@@ -20,6 +20,7 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data
 
@@ -29,6 +30,7 @@ COPY frontend ./frontend
 ENV DATABASE_URL=sqlite:///data/taller_extintores.db
 ENV PORT=8080
 ENV FRONTEND_DIR=/app/frontend
+ENV TZ=America/Mexico_City
 ENV RUST_LOG=taller_extintores=info,tower_http=info
 
 EXPOSE 8080
